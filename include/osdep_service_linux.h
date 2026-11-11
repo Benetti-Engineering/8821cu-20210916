@@ -214,6 +214,23 @@ typedef void *timer_hdl_context;
 #define from_timer     timer_container_of
 #endif
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
+/*
+ * strncpy() has been removed from the kernel. Provide a local replacement
+ * with the very same semantics (no forced NUL-termination, zero padding up
+ * to n) since some callers rely on copying exactly n bytes.
+ */
+static inline char *rtw_strncpy(char *dest, const char *src, size_t n)
+{
+	size_t len = strnlen(src, n);
+
+	memcpy(dest, src, len);
+	memset(dest + len, 0, n - len);
+	return dest;
+}
+#define strncpy		rtw_strncpy
+#endif
+
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(2, 5, 41))
 	typedef struct work_struct _workitem;
 #else
