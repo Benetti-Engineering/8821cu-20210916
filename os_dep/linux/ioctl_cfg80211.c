@@ -1932,13 +1932,18 @@ static int cfg80211_rtw_add_key(struct wiphy *wiphy,
 	, int link_id
 #endif
 	, u8 key_index
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	, enum nl80211_key_type type
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	, bool pairwise
 #endif
 	, const u8 *mac_addr, struct key_params *params)
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
 	struct net_device *ndev = wdev->netdev;
+#endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
 #endif
 	char *alg_name;
 	u32 param_len;
@@ -2105,7 +2110,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 	, int link_id
 #endif
 	, u8 keyid
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	, enum nl80211_key_type type
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 	, bool pairwise
 #endif
 	, const u8 *mac_addr, void *cookie
@@ -2113,6 +2120,9 @@ static int cfg80211_rtw_get_key(struct wiphy *wiphy,
 {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
 	struct net_device *ndev = wdev->netdev;
+#endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+	bool pairwise = type == NL80211_KEYTYPE_PAIRWISE;
 #endif
 #define GET_KEY_PARAM_FMT_S " keyid=%d"
 #define GET_KEY_PARAM_ARG_S , keyid
@@ -2303,7 +2313,9 @@ static int cfg80211_rtw_del_key(struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
 	int link_id,
 #endif
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0))
+				u8 key_index, enum nl80211_key_type type, const u8 *mac_addr)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
 				u8 key_index, bool pairwise, const u8 *mac_addr)
 #else	/* (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) */
 				u8 key_index, const u8 *mac_addr)
